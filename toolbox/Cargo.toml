@@ -4,11 +4,23 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+toolbox-macros = { path = "../toolbox-macros", optional = true}
+strum = { version = "0.28.0", features = ["derive"], optional = true}
 
 [features]
 
-default = []
+default = ["full"]
 
 unordered_vec = []
 
-full = ["unordered_vec"]
+data_types = ["unordered_vec"]
+
+strum_reexport = ["dep:strum"]
+
+error_macro = ["strum_reexport", "toolbox-macros/export_errorgen"]
+
+cfg_all = []
+
+macros = ["strum_reexport", "error_macro", "cfg_all"]
+
+full = ["data_types", "macros"]

@@ -1,0 +1,17 @@
+[package]
+name = "toolbox-macros"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+int_cfg_all = []
+
+export_errorgen = ["int_cfg_all"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = { version = "3.0.14", features = ["full", "extra-traits"] }
+quote = "1.0.47"
+proc-macro2 = "1.0.113"
