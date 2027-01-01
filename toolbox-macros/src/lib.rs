@@ -14,8 +14,9 @@ macro_rules! cfg_all {
     };
 }
 
+#[cfg(feature = "int_cfg_all")]
 cfg_all!{
-    all(feature = "export_errorgen") => {
+    feature = "export_errorgen" => {
         mod errorgen;
 
         #[proc_macro]
@@ -26,32 +27,28 @@ cfg_all!{
 
             let visibility = &definition.visibility;
             let name = &definition.name;
+
             let kind_name = syn::Ident::new(
                 &format!("{}Kind", name),
+                name.span(),
+            );
+
+            let result = &definition.result;
+
+            let generic_name = syn::Ident::new(
+                &format!("Generalize{}", name),
                 name.span(),
             );
 
             let variants = definition.entries.iter().map(|entry| {
                 let kind = &entry.kind;
                 let display = &entry.display;
+                let default = if entry.default {quote!{#[default]}} else {quote!{}};
 
                 quote! {
+                    #[#default]
                     #[strum(to_string = #display)]
                     #kind,
-                }
-            });
-
-            let default_variant = definition.entries.iter()
-                .find(|entry| entry.default)
-                .map(|entry| &entry.kind);
-
-            let default_impl = default_variant.map(|variant| {
-                quote! {
-                    impl Default for #kind_name {
-                        fn default() -> Self {
-                            Self::#variant
-                        }
-                    }
                 }
             });
 
@@ -83,19 +80,17 @@ cfg_all!{
             });
 
             let expanded = quote! {
-                #[derive(Debug)]
+                #[derive(Default, Debug)]
                 #visibility struct #name {
                     kind: #kind_name,
                     message: Option<String>,
                     caused_by: Option<Box<dyn std::error::Error>>,
                 }
 
-                #[derive(Debug, strum::Display)]
+                #[derive(Debug, Default, toolbox::errors::StrumDisplay)]
                 #visibility enum #kind_name {
                     #(#variants)*
                 }
-
-                #default_impl
 
                 impl #name {
                     pub fn new(kind: #kind_name) -> Self {
@@ -103,6 +98,18 @@ cfg_all!{
                             kind,
                             message: None,
                             caused_by: None,
+                        }
+                    }
+
+                    pub fn new_full(
+                        kind: ErrorKind,
+                        msg: String,
+                        cause: Box<dyn std::error::Error>,
+                    ) -> Self {
+                        Self {
+                            kind,
+                            message: Some(msg),
+                            caused_by: Some(cause),
                         }
                     }
 
@@ -152,6 +159,18 @@ cfg_all!{
                 }
 
                 #(#conversions)*
+
+                #visibility type #result<T> = ::core::result::Result<T, #name>;
+
+                #visibility trait #generic_name<T>{
+                    fn g_err(self) -> #result<T>;
+                }
+
+                impl<T, E: Into<#name>> #generic_name<T> for Result<T, E>{
+                    fn g_err(self) -> #result<T> {
+                        self.map_err(Into::into)
+                    }
+                }
             };
 
             expanded.into()

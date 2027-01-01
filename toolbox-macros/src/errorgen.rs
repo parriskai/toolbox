@@ -64,6 +64,7 @@ pub struct ErrorDefinition {
     pub visibility: Visibility,
     pub name: Ident,
     pub entries: Punctuated<ErrorEntry, Token![,]>,
+    pub result: Ident
 } impl Parse for ErrorDefinition {
     fn parse(input: ParseStream) -> syn::Result<Self> {
         let visibility: Visibility = input.parse()?;
@@ -77,10 +78,15 @@ pub struct ErrorDefinition {
             Token![,],
         )?;
 
+        input.parse::<Token![->]>()?;
+
+        let result: Ident = input.parse()?;
+
         Ok(Self {
             visibility,
             name,
             entries,
+            result
         })
     }
 }
