@@ -87,7 +87,7 @@ cfg_all!{
                     caused_by: Option<Box<dyn std::error::Error>>,
                 }
 
-                #[derive(Debug, Default, toolbox::errors::StrumDisplay)]
+                #[derive(Debug, Default, toolbox::macros::StrumDisplay)]
                 #visibility enum #kind_name {
                     #(#variants)*
                 }
