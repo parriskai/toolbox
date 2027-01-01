@@ -46,7 +46,7 @@ cfg_all!{
                 let default = if entry.default {quote!{#[default]}} else {quote!{}};
 
                 quote! {
-                    #[#default]
+                    #default
                     #[strum(to_string = #display)]
                     #kind,
                 }
