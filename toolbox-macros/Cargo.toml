@@ -14,4 +14,3 @@ proc-macro = true
 [dependencies]
 syn = { version = "3.0.14", features = ["full", "extra-traits"] }
 quote = "1.0.47"
-proc-macro2 = "1.0.113"
